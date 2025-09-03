@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FX 991 Scientific Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            padding: 20px;
+        }
+        
+        .calculator {
+            width: 320px;
+            background-color: #2c3e50;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+        
+        .display {
+            background-color: #1a252f;
+            color: white;
+            padding: 20px;
+            text-align: right;
+            height: 100px;
+            position: relative;
+        }
+        
+        .calculation {
+            font-size: 18px;
+            color: #95a5a6;
+            min-height: 25px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .result {
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            padding: 15px;
+            background-color: #34495e;
+        }
+        
+        button {
+            border: none;
+            border-radius: 8px;
+            height: 45px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background-color: #2c3e50;
+            color: white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            background-color: #3a546e;
+        }
+        
+        button:active {
+            transform: scale(0.95);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        
+        .number {
+            background-color: #34495e;
+        }
+        
+        .operation {
+            background-color: #2980b9;
+        }
+        
+        .function {
+            background-color: #16a085;
+        }
+        
+        .equals {
+            background-color: #e74c3c;
+        }
+        
+        .clear {
+            background-color: #c0392b;
+        }
+        
+        .shift {
+            background-color: #8e44ad;
+        }
+        
+        .memory {
+            background-color: #d35400;
+        }
+        
+        .brand {
+            text-align: center;
+            color: white;
+            padding: 10px;
+            background-color: #1a252f;
+            font-size: 14px;
+            letter-spacing: 2px;
+        }
+        
+        .mode-indicator {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 12px;
+            color: #3498db;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="brand">CASIO FX-991EX</div>
+        <div class="display">
+            <div class="mode-indicator">DEG</div>
+            <div class="calculation"></div>
+            <div class="result">0</div>
+        </div>
+        <div class="keypad">
+            <!-- Row 1 -->
+            <button class="function" onclick="handleOperation('shift')">SHIFT</button>
+            <button class="function" onclick="handleOperation('alpha')">ALPHA</button>
+            <button class="memory" onclick="handleMemory('mc')">MC</button>
+            <button class="memory" onclick="handleMemory('mr')">MR</button>
+            <button class="memory" onclick="handleMemory('mPlus')">M+</button>
+            
+            <!-- Row 2 -->
+            <button class="function" onclick="handleFunction('sin')">sin</button>
+            <button class="function" onclick="handleFunction('cos')">cos</button>
+            <button class="function" onclick="handleFunction('tan')">tan</button>
+            <button class="function" onclick="handleFunction('log')">log</button>
+            <button class="function" onclick="handleFunction('ln')">ln</button>
+            
+            <!-- Row 3 -->
+            <button class="function" onclick="handleFunction('sinh')">sinh</button>
+            <button class="function" onclick="handleFunction('cosh')">cosh</button>
+            <button class="function" onclick="handleFunction('tanh')">tanh</button>
+            <button class="function" onclick="handleFunction('(')">(</button>
+            <button class="function" onclick="handleFunction(')')">)</button>
+            
+            <!-- Row 4 -->
+            <button class="function" onclick="handleFunction('π')">π</button>
+            <button class="function" onclick="handleFunction('e')">e</button>
+            <button class="function" onclick="handleFunction('√')">√</button>
+            <button class="function" onclick="handleFunction('^')">^</button>
+            <button class="function" onclick="handleFunction('!')">x!</button>
+            
+            <!-- Row 5 -->
+            <button class="clear" onclick="clearAll()">AC</button>
+            <button class="clear" onclick="clearEntry()">CE</button>
+            <button class="function" onclick="handleOperation('backspace')">⌫</button>
+            <button class="function" onclick="handleOperation('%')">%</button>
+            <button class="function" onclick="handleOperation('÷')">÷</button>
+            
+            <!-- Row 6 -->
+            <button class="number" onclick="appendNumber(7)">7</button>
+            <button class="number" onclick="appendNumber(8)">8</button>
+            <button class="number" onclick="appendNumber(9)">9</button>
+            <button class="function" onclick="handleOperation('×')">×</button>
+            <button class="function" onclick="handleFunction('1/x')">1/x</button>
+            
+            <!-- Row 7 -->
+            <button class="number" onclick="appendNumber(4)">4</button>
+            <button class="number" onclick="appendNumber(5)">5</button>
+            <button class="number" onclick="appendNumber(6)">6</button>
+            <button class="function" onclick="handleOperation('-')">-</button>
+            <button class="function" onclick="handleOperation('ans')">Ans</button>
+            
+            <!-- Row 8 -->
+            <button class="number" onclick="appendNumber(1)">1</button>
+            <button class="number" onclick="appendNumber(2)">2</button>
+            <button class="number" onclick="appendNumber(3)">3</button>
+            <button class="function" onclick="handleOperation('+')">+</button>
+            <button class="equals" onclick="calculate()" rowspan="2">=</button>
+            
+            <!-- Row 9 -->
+            <button class="function" onclick="handleOperation('±')">±</button>
+            <button class="number" onclick="appendNumber(0)">0</button>
+            <button class="number" onclick="appendNumber('.')">.</button>
+            <button class="function" onclick="handleOperation('10^x')">10^x</button>
+        </div>
+    </div>
+
+    <script>
+        let currentInput = '0';
+        let calculation = '';
+        let result = 0;
+        let memory = 0;
+        let shiftActive = false;
+        
+        const calculationElement = document.querySelector('.calculation');
+        const resultElement = document.querySelector('.result');
+        
+        function updateDisplay() {
+            resultElement.textContent = currentInput;
+            calculationElement.textContent = calculation;
+        }
+        
+        function appendNumber(num) {
+            if (currentInput === '0' || currentInput === 'Error') {
+                currentInput = num.toString();
+            } else {
+                currentInput += num.toString();
+            }
+            updateDisplay();
+        }
+        
+        function handleOperation(op) {
+            switch(op) {
+                case '+':
+                case '-':
+                case '×':
+                case '÷':
+                    calculation += currentInput + op;
+                    currentInput = '0';
+                    break;
+                case '%':
+                    currentInput = (parseFloat(currentInput) / 100).toString();
+                    break;
+                case 'backspace':
+                    if (currentInput.length > 1) {
+                        currentInput = currentInput.slice(0, -1);
+                    } else {
+                        currentInput = '0';
+                    }
+                    break;
+                case '±':
+                    currentInput = (parseFloat(currentInput) * -1).toString();
+                    break;
+                case 'ans':
+                    currentInput = result.toString();
+                    break;
+            }
+            updateDisplay();
+        }
+        
+        function handleFunction(func) {
+            switch(func) {
+                case 'sin':
+                    currentInput = Math.sin(parseFloat(currentInput) * Math.PI / 180).toString();
+                    break;
+                case 'cos':
+                    currentInput = Math.cos(parseFloat(currentInput) * Math.PI / 180).toString();
+                    break;
+                case 'tan':
+                    currentInput = Math.tan(parseFloat(currentInput) * Math.PI / 180).toString();
+                    break;
+                case 'log':
+                    currentInput = Math.log10(parseFloat(currentInput)).toString();
+                    break;
+                case 'ln':
+                    currentInput = Math.log(parseFloat(currentInput)).toString();
+                    break;
+                case '√':
+                    currentInput = Math.sqrt(parseFloat(currentInput)).toString();
+                    break;
+                case '^':
+                    calculation += currentInput + '^';
+                    currentInput = '0';
+                    break;
+                case '!':
+                    currentInput = factorial(parseInt(currentInput)).toString();
+                    break;
+                case 'π':
+                    currentInput = Math.PI.toString();
+                    break;
+                case 'e':
+                    currentInput = Math.E.toString();
+                    break;
+                case '1/x':
+                    currentInput = (1 / parseFloat(currentInput)).toString();
+                    break;
+                case '(':
+                case ')':
+                    calculation += func;
+                    break;
+            }
+            updateDisplay();
+        }
+        
+        function factorial(n) {
+            if (n < 0) return 'Error';
+            if (n === 0 || n === 1) return 1;
+            let result = 1;
+            for (let i = 2; i <= n; i++) {
+                result *= i;
+            }
+            return result;
+        }
+        
+        function handleMemory(op) {
+            switch(op) {
+                case 'mc':
+                    memory = 0;
+                    break;
+                case 'mr':
+                    currentInput = memory.toString();
+                    break;
+                case 'mPlus':
+                    memory += parseFloat(currentInput);
+                    break;
+            }
+            updateDisplay();
+        }
+        
+        function clearAll() {
+            currentInput = '0';
+            calculation = '';
+            updateDisplay();
+        }
+        
+        function clearEntry() {
+            currentInput = '0';
+            updateDisplay();
+        }
+        
+        function calculate() {
+            try {
+                // Replace display symbols with JavaScript operators
+                let expression = calculation + currentInput;
+                expression = expression.replace(/×/g, '*').replace(/÷/g, '/').replace(/\^/g, '**');
+                
+                // Evaluate the expression
+                result = eval(expression);
+                
+                // Update the display
+                calculation = expression + '=';
+                currentInput = result.toString();
+                updateDisplay();
+                
+                // Reset for next calculation
+                calculation = '';
+            } catch (error) {
+                currentInput = 'Error';
+                updateDisplay();
+                calculation = '';
+            }
+        }
+        
+        // Initialize display
+        updateDisplay();
+    </script>
+</body>
+</html>
